@@ -29,7 +29,7 @@ public class StateDisableUndoEnableRedo extends UndoRedoState{
         }
 
         if (redoActivityList.isEmpty()) {
-            return new StateDisableUndoEnableRedo(undoActivityList,redoActivityList);
+            return new StateEnableUndoDisableRedo(undoActivityList,redoActivityList);
         }
         return new StateEnableUndoEnableRedo(undoActivityList, redoActivityList);
     }

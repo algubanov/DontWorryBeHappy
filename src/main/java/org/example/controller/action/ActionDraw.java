@@ -13,25 +13,48 @@ public class ActionDraw implements AppAction {
     private Model model;
     private ShapeFactory shapeFactory;
     private ShapeState shapeState;
+    private MyShape shape;
 
     public ActionDraw(Model model, ShapeState shapeState) {
         this.model = model;
         this.shapeState = shapeState;
         shapeFactory = ShapeFactory.getInstanse();
-        model.setDrawableShape(shapeFactory.createShape(shapeState));
     }
 
     @Override
     public void mousePressed(Point point) {
         firstPoint = point;
-        MyShape shape = shapeFactory.createShape(shapeState);
+        shape = shapeFactory.createShape(shapeState);
+        shape.setFrame(point, point);
         model.setDrawableShape(shape);
-        model.addShape(shape);
+        execute();
     }
 
     @Override
     public void mouseDragged(Point point) {
         secondPoint = point;
         model.changeShape(firstPoint, secondPoint);
+    }
+
+    @Override
+    public boolean mouseReleased(Point point) {
+        mouseDragged(point);
+
+        if (firstPoint.equals(point)) {
+            unexecute();
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public void execute() {
+        model.addShape(shape);
+    }
+
+    @Override
+    public void unexecute() {
+        model.removeShape(shape);
     }
 }

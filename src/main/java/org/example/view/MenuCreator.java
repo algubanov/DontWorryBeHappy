@@ -6,6 +6,7 @@ import org.example.controller.action.AppAction;
 import org.example.model.factory.ShapeState;
 import org.example.model.factory.ShapeType;
 import org.example.view.menu.*;
+import org.example.controller.state.UndoMachine;
 
 import javax.swing.*;
 import java.awt.*;
@@ -24,6 +25,7 @@ public class MenuCreator {
     private JRadioButtonMenuItem drawItem;
     private JRadioButtonMenuItem moveItem;
     private JRadioButtonMenuItem rgbItem;
+    private UndoMachine undoMachine;
 
     private MenuCreator() {
 
@@ -63,6 +65,10 @@ public class MenuCreator {
         return jToolBar;
     }
 
+    public void setUndoMachine(UndoMachine undoMachine) {
+        this.undoMachine = undoMachine;
+    }
+
     private ArrayList<Action> createToolBarItems() {
         ArrayList<Action> menuItems = new ArrayList<>();
 
@@ -100,6 +106,21 @@ public class MenuCreator {
         ImageIcon ellIco = ellUrl == null ? null : new ImageIcon(ellUrl);
         AppCommand shapestate = new SwitchShape(shapeState,ShapeType.ELLIPSE_SHAPE, circleItem);
         menuItems.add(new CommandActionListener("Круг", ellIco, shapestate));
+
+        URL undoUrl = getClass().getClassLoader().getResource("ico/undo_16x16.png");
+        ImageIcon undoIco = undoUrl == null ? null : new ImageIcon(undoUrl);
+        AppCommand undoCommand = new SwichUndo(undoMachine);
+        CommandActionListener undoAction = new CommandActionListener("Отменить", undoIco, undoCommand);
+
+        URL redoUrl = getClass().getClassLoader().getResource("ico/redo_16x16.png");
+        ImageIcon redoIco = redoUrl == null ? null : new ImageIcon(redoUrl);
+        AppCommand redoCommand = new SwitchRedo(undoMachine);
+        CommandActionListener redoAction = new CommandActionListener("Повторить", redoIco, redoCommand);
+
+        menuItems.add(undoAction);
+        menuItems.add(redoAction);
+
+        undoMachine.setButtons(undoAction,redoAction);
 
         return menuItems;
     }

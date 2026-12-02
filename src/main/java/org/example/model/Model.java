@@ -20,10 +20,23 @@ public class Model extends Observable {
     public Model() {
         this.shapeList = new ArrayList<>();
     }
-
     public void addShape(MyShape shape) {
         shapeList.add(shape);
+        setChanged();
+        notifyObservers();
     }
+
+    public void removeShape(MyShape shape) {
+        shapeList.remove(shape);
+
+        if (drawableShape == shape) {
+            drawableShape = null;
+        }
+
+        setChanged();
+        notifyObservers();
+    }
+
     public void setMyShape(MyShape myShape) {
         this.drawableShape = myShape;
     }
@@ -47,12 +60,8 @@ public class Model extends Observable {
     }
 
     public void draw(Graphics2D g) {
-        drawableShape.draw(g);
-        shapeList.forEach(shape -> shape.draw(g));
-        for (MyShape shape : shapeList) {
-            shape.draw(g);
+       shapeList.forEach(shape -> shape.draw(g));
         }
-    }
 
     public void setDrawableShape(MyShape shape) {
         drawableShape = shape;

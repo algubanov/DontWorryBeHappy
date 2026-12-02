@@ -22,6 +22,10 @@ public class MyPanel extends JPanel implements Observer {
             public void mousePressed(MouseEvent arg0) {
                 controller.mousePressed(arg0.getPoint());
             }
+            @Override
+            public void mouseReleased(MouseEvent arg0) {
+                controller.mouseReleased(arg0.getPoint());
+            }
         });
         addMouseMotionListener(new MouseMotionAdapter() {
             @Override

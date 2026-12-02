@@ -9,6 +9,7 @@ import org.example.model.factory.ShapeType;
 import org.example.view.MyFrame;
 import org.example.view.MyPanel;
 import org.example.view.MenuCreator;
+import org.example.controller.state.UndoMachine;
 
 import javax.swing.*;
 import java.awt.*;
@@ -22,6 +23,8 @@ public class Controller {
     private final MyPanel panel;
     private AppAction action;
     private ShapeState shapeState;
+    private  final UndoMachine undoMachine = new UndoMachine();
+    private boolean drawMode = true;
 
 
     private Controller() {
@@ -30,12 +33,12 @@ public class Controller {
         model.addObserver(panel);
         frame = new MyFrame();
         shapeState = new ShapeState(ShapeType.RECTANGULAR_SHAPE, Color.RED, true);
-        action = new ActionDraw(model, shapeState);
 
         MenuCreator menuCreator = MenuCreator.getInstanse();
         menuCreator.setController(this);
         menuCreator.setShapeState(shapeState);
         JMenuBar menuBar = menuCreator.createMenu();
+        menuCreator.setUndoMachine(undoMachine);
         frame.setJMenuBar(menuBar);
 
         JToolBar jToolBar = menuCreator.createToolBar(JToolBar.VERTICAL);
@@ -53,20 +56,36 @@ public class Controller {
         return instance;
     }
     public void mousePressed(Point point){
+
+        action = drawMode ? new ActionDraw(model, shapeState) : new ActionMove(model);
+
         action.mousePressed(point);
+        undoMachine.setBusy(true);
+    }
+    public void mouseReleased(Point point){
+        if (action != null) {
+            if (action.mouseReleased(point)) {
+                undoMachine.add(action);
+            }
+            action = null;
+        }
+        undoMachine.setBusy(false);
+        undoMachine.updateButtons();
     }
     public void mouseDragged(Point point){
-        action.mouseDragged(point);
+        if (action != null) {
+            action.mouseDragged(point);
+        }
     }
     public void draw(Graphics2D g2) {
         model.draw(g2);
     }
 
     public void switchActionDraw() {
-        action = new ActionDraw(model, shapeState);
+        drawMode = true;
     }
 
     public void switchActionMove() {
-        action = new ActionMove(model);
+        drawMode = false;
     }
 }
